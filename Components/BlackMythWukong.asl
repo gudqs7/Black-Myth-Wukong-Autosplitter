@@ -179,6 +179,7 @@ init {
         return result;
     });
     vars.CompletedSplits = new HashSet<string>();
+    vars.PrologueErlangSeen = false;
     vars.ActorSeen = new Dictionary<string, long[]>();
     vars.PendingSplits = new Queue<string>();
     vars.ObservedActors = new HashSet<string>();
@@ -383,10 +384,14 @@ init {
             dualHits[setting] = new HashSet<string>();
         vars.LastSlowMotion = false;
     });
-    vars.ResetSession = (Action)(() => {
+    vars.ResetSplitProgress = (Action)(() => {
         vars.CompletedSplits.Clear();
         vars.ClearActorTracking();
         vars.PendingSplits = new Queue<string>();
+    });
+    vars.ResetSession = (Action)(() => {
+        vars.ResetSplitProgress();
+        vars.PrologueErlangSeen = false;
         vars.NextActorScanTicks = 0L;
         vars.StartArmed = false;
     });
@@ -618,6 +623,15 @@ update {
             if (firstObserved) {
                 vars.Log("[BMW-splitter] actor appeared: uid=" + uid + " class=" + vars.ReadClassName(actor) + " name=" + actorName + " actor=0x" + actor.ToString("X")
                     + " world=" + worldName);
+                if (uid == "UGuid.MGD.yangjian.start") {
+                    if ((bool)vars.PrologueErlangSeen) {
+                        vars.ResetSplitProgress();
+                        vars.Log("[BMW-splitter] prologue Erlang re-encountered: reset split progress");
+                    }
+                    else {
+                        vars.PrologueErlangSeen = true;
+                    }
+                }
             }
             IntPtr anim = vars.FindAnimation(actor);
             string actionNames = vars.ReadActionNames(anim);

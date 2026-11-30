@@ -666,6 +666,13 @@ if (-not $aslText.Contains('if (source != "despawn"')) {
 if (-not $aslText.Contains('"[BMW-splitter] actor appeared: uid="') -or -not $aslText.Contains('"[BMW-splitter] actor despawn observed: uid="') -or -not $aslText.Contains('vars.ObservedActors')) {
     throw "Generated ASL must retain appearance/despawn logs for all tracked Boss actors: $aslPath"
 }
+if (-not $aslText.Contains('vars.PrologueErlangSeen = false;') -or
+    -not $aslText.Contains('vars.ResetSplitProgress = (Action)') -or
+    -not $aslText.Contains('vars.ResetSplitProgress();') -or
+    -not $aslText.Contains('uid == "UGuid.MGD.yangjian.start"') -or
+    -not $aslText.Contains('"[BMW-splitter] prologue Erlang re-encountered: reset split progress"')) {
+    throw "Generated ASL must reset all split progress when prologue Erlang is encountered again: $aslPath"
+}
 if (-not $aslText.Contains('vars.SeenTamerTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)') -or
     -not $aslText.Contains('if (vars.SeenTamerTokens.Add(token))') -or
     -not $aslText.Contains('"[BMW-splitter] tamer first seen: baseToken="') -or

@@ -381,6 +381,7 @@ init
     // 4. 设置读取、双 Boss 配置和打点队列。
     // 这些集合和字典在 init 创建，之后只修改内容，避免 update 中反复分配容器。
     // CompletedSplits：已完成/已入队的设置 id；保证单次尝试最多打一次。
+    // PrologueErlangSeen：本轮是否已遇见序章二郎神；再次遇见表示进入下一周目。
     // ActorSeen：uid -> [Actor 指针, 首次观察 ticks, 死亡 Montage 是否已触发]。
     // PendingSplits：等待 split 钩子消费的设置 id 队列。
     // ObservedActors：上一轮解析出的 Actor UID 集合，用于生成出现/消失边沿。
@@ -399,6 +400,7 @@ init
     // GUID-TAMER Actor 不维护运行时别名表，而是直接按 Tamer 名匹配 Montage_TAMER_*、
     // Slow_TAMER_* 或 Despawn_TAMER_*。
     vars.CompletedSplits = new HashSet<string>();
+    vars.PrologueErlangSeen = false;
     vars.ActorSeen = new Dictionary<string, long[]>();
     vars.PendingSplits = new Queue<string>();
     vars.ObservedActors = new HashSet<string>();
@@ -781,16 +783,28 @@ init
         vars.LastSlowMotion = false;
     });
 
-    // ResetSession 委托。
+    // ResetSplitProgress 委托。
     // 入参：无。
     // 返回：void。
-    // 原理：一次计时尝试的状态必须全部归零，包括已完成设置、Actor 观测、
-    // 双 Boss 命中、待处理队列和扫描节流；StartArmed 也在这里清除。
-    vars.ResetSession = (Action)(() =>
+    // 原理：新周目沿用同一个 timer 时，只重置打点进度，不重置计时器或加载状态。
+    // 除 CompletedSplits 外，还必须清空待处理队列、Actor 死亡锁存、观察窗口、
+    // 动作状态和双 Boss Montage 命中，避免旧周目状态造成漏打或误打。
+    vars.ResetSplitProgress = (Action)(() =>
     {
         vars.CompletedSplits.Clear();
         vars.ClearActorTracking();
         vars.PendingSplits = new Queue<string>();
+    });
+
+    // ResetSession 委托。
+    // 入参：无。
+    // 返回：void。
+    // 原理：一次计时尝试的状态必须全部归零，包括打点进度、周目检测状态、
+    // 扫描节流和自动开始武装位。
+    vars.ResetSession = (Action)(() =>
+    {
+        vars.ResetSplitProgress();
+        vars.PrologueErlangSeen = false;
         vars.NextActorScanTicks = 0L;
         vars.StartArmed = false;
     });
@@ -1236,6 +1250,22 @@ update
                     + " name=" + actorName
                     + " actor=0x" + actor.ToString("X")
                     + " world=" + worldName);
+
+                // 多周目沿用同一个 LiveSplit timer 时，再次见到序章二郎神表示
+                // 新一轮主线开始；完整重置本轮打点进度，不能只清 CompletedSplits。
+                if (uid == "UGuid.MGD.yangjian.start")
+                {
+                    if ((bool)vars.PrologueErlangSeen)
+                    {
+                        vars.ResetSplitProgress();
+                        vars.Log(
+                            "[BMW-splitter] prologue Erlang re-encountered: reset split progress");
+                    }
+                    else
+                    {
+                        vars.PrologueErlangSeen = true;
+                    }
+                }
             }
 
             // 动作观测覆盖所有已解析 Actor，不受 Montage_/Slow_/Despawn_ 配置限制。

@@ -9,7 +9,7 @@
 - 部分 Boss 的运行时 Actor 名不是 `UGuid___*`，而是 `GUID-TAMER_xxx_C_n@_n`。这类 Boss 直接使用 `Montage_TAMER_*`、`Slow_TAMER_*` 或 `Despawn_TAMER_*` 设置，不维护运行时别名表；出现日志同时记录解析后的 `uid` 和原始 `name`。
 - Actor 扫描间隔为 50 ms，只跟踪配置中存在的 Boss Actor。
 - 每个 Actor 的缓存只保留 Actor 指针、首次观察时间和死亡 Montage 是否已触发。
-- 世界切换、计时器重置和双 Boss 进度重置都走同一套清理流程。
+- 世界切换会清理 Actor 缓存和待处理队列；计时器重置与多周目重新开始复用同一套打点进度清理，同时重置已完成设置、待处理队列、Actor 死亡锁存、观察窗口、动作状态和双 Boss 命中。
 
 GUID-TAMER Actor 的完整查找、名称确认和 setting 转换流程见
 [docs/TAMER_ACTOR_LOOKUP.md](docs/TAMER_ACTOR_LOOKUP.md)。
@@ -113,6 +113,7 @@ Dual_UGuid.A+UGuid.B
 - `Despawn_UGuid.*` 不被 Montage 或慢动作触发。
 - 双 Boss 只击杀一个时不打点，两个都出现 Montage 后只打一次。
 - 世界切换、计时器重置和 Actor 重建后不保留旧双 Boss 进度。
+- 多周目再次遇到序章二郎神后，旧周目的已完成设置、待处理队列、Actor 观测和双 Boss 命中均不残留。
 
 ## 维护与发布经验
 

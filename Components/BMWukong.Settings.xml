@@ -1,5 +1,5 @@
 <Settings>
-    <Setting Id="LogEnabled" Label="记录日志(2026-11-24)" State="false"/>
+    <Setting Id="LogEnabled" Label="记录日志(2026-11-30)" State="false"/>
     <Setting Id="AutoSplitEnabled" Label="自动打点总开关" State="true"/>
     <Setting Id="RemoveCutscenes" Label="CG 动画去加载" State="true"/>
     <Setting Id="MainlineBosses" Label="主线" State="true">

@@ -69,8 +69,11 @@ obsolete root ASL/XML mirrors and `Components/asl-help`, then synchronizes
 `D:\soft\e-game\LiveSplit_1.8.37\Components`.
 
 Before overwriting a local runtime file, the script compares SHA-256 and
-`LastWriteTime`. A newer differing local file must be inspected and merged back
-into `Source/Runtime` first. After copying, SHA-256 equality is verified.
+`LastWriteTime`. For generated ASL/XML, compare `Components/<file>` with the
+local LiveSplit copy, not `Source/Runtime/<file>`; source and generated runtime
+intentionally differ in comments and formatting. A newer differing local file
+must be inspected and merged back into `Source/Runtime` first. After copying,
+SHA-256 equality is verified.
 
 - LiveSplit automatically reloads the ASL when the file changes. A full
   LiveSplit exit/restart is never required for ASL changes, including when
