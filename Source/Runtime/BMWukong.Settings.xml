@@ -82,7 +82,7 @@
             <Setting Id="Montage_UGuid.PSD.WuLong" Label="黑手道人(初见)" State="true"/>
             <Setting Id="Montage_UGuid.PSD.WuLong.4H" Label="黑手道人(进紫云山前)" State="true"/>
             <Setting Id="Montage_UGuid.PSD.Dage" Label="小黄龙" State="true"/>
-            <Setting Id="Montage_UGuid.ZYS.XieZi.MRXG" Label="毒敌大王" State="false"/>
+            <Setting Id="Montage_UGuid.ZYS.XieZi.Fight" Label="毒敌大王" State="true"/>
             <Setting Id="Montage_UGuid.ZYS.MRXG" Label="晦月魔君" State="true"/>
         </Setting>
         <Setting Id="AllYaoguaiKingsChapter5" Label="第五章 - 火焰山" State="true">

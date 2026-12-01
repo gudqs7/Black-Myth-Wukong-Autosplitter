@@ -201,7 +201,6 @@ foreach ($chapter in 1..6) {
 
 $bossSettings = @($defaultDocument.SelectNodes('//Setting[not(Setting) and (starts-with(@Id,"Montage_") or starts-with(@Id,"Slow_") or starts-with(@Id,"Dual_") or starts-with(@Id,"Despawn_") or starts-with(@Id,"Action_") or starts-with(@Id,"Seq_") or starts-with(@Id,"UGuid.") or starts-with(@Id,"Boss_"))]'))
 $expectedDisabledBossIds = @(
-    'Montage_UGuid.ZYS.XieZi.MRXG',
     'Montage_TAMER_hys_huijingtitan_01',
     'Montage_UGuid.PSD.WLG'
 )
@@ -256,7 +255,7 @@ $expectedParents = @{
     'Montage_UGuid.PSD.WuLong' = 'Chapter4YaoguaiKingBosses'
     'Montage_UGuid.PSD.WuLong.4H' = 'Chapter4YaoguaiKingBosses'
     'Montage_UGuid.PSD.Dage' = 'Chapter4YaoguaiKingBosses'
-    'Montage_UGuid.ZYS.XieZi.MRXG' = 'Chapter4YaoguaiKingBosses'
+    'Montage_UGuid.ZYS.XieZi.Fight' = 'Chapter4YaoguaiKingBosses'
     'Montage_UGuid.ZYS.MRXG' = 'Chapter4YaoguaiKingBosses'
     'Montage_UGuid.HYS.TuDi.YS' = 'Chapter5YaoguaiKingBosses'
 }
@@ -284,7 +283,7 @@ $expectedMappings = @{
     'Boss_402012' = 'Montage_UGuid.PSD.Dage'
     'Boss_502005' = 'Dual_UGuid.HYS.XingGongXian+UGuid.HYS.XianGongXing'
     'Boss_703001' = 'Montage_UGuid.BSD.JJS'
-    'Boss_803001' = 'Montage_UGuid.ZYS.XieZi.MRXG'
+    'Boss_803001' = 'Montage_UGuid.ZYS.XieZi.Fight'
     'Boss_803002' = 'Montage_UGuid.ZYS.MRXG'
     'Boss_202001' = 'Montage_UGuid.HFS.WaBig'
     'Boss_202028' = 'Montage_UGuid.HFM.Suoyang'
