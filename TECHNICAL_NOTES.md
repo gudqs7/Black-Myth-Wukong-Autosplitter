@@ -114,6 +114,7 @@ Dual_UGuid.A+UGuid.B
 - 双 Boss 只击杀一个时不打点，两个都出现 Montage 后只打一次。
 - 世界切换、计时器重置和 Actor 重建后不保留旧双 Boss 进度。
 - 多周目再次遇到序章二郎神后，旧周目的已完成设置、待处理队列、Actor 观测和双 Boss 命中均不残留。
+- 跨周目重置必须先观察到 `Startup*` 菜单世界；同一 MGD 场景内序章杨戬 Actor 重建不得清空 `CompletedSplits`，避免同一场战斗二次打点。
 
 ## 维护与发布经验
 

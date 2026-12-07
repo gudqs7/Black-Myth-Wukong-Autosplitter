@@ -381,7 +381,9 @@ init
     // 4. 设置读取、双 Boss 配置和打点队列。
     // 这些集合和字典在 init 创建，之后只修改内容，避免 update 中反复分配容器。
     // CompletedSplits：已完成/已入队的设置 id；保证单次尝试最多打一次。
-    // PrologueErlangSeen：本轮是否已遇见序章二郎神；再次遇见表示进入下一周目。
+    // PrologueErlangSeen：本轮是否已遇见序章二郎神。
+    // PrologueErlangResetArmed：是否已回到 Startup 菜单，允许下一次序章二郎神
+    // 出现时按跨周目重置进度。同一 MGD 场景内的 Actor 重建不会武装该状态。
     // ActorSeen：uid -> [Actor 指针, 首次观察 ticks, 死亡 Montage 是否已触发]。
     // PendingSplits：等待 split 钩子消费的设置 id 队列。
     // ObservedActors：上一轮解析出的 Actor UID 集合，用于生成出现/消失边沿。
@@ -401,6 +403,7 @@ init
     // Slow_TAMER_* 或 Despawn_TAMER_*。
     vars.CompletedSplits = new HashSet<string>();
     vars.PrologueErlangSeen = false;
+    vars.PrologueErlangResetArmed = false;
     vars.ActorSeen = new Dictionary<string, long[]>();
     vars.PendingSplits = new Queue<string>();
     vars.ObservedActors = new HashSet<string>();
@@ -805,6 +808,7 @@ init
     {
         vars.ResetSplitProgress();
         vars.PrologueErlangSeen = false;
+        vars.PrologueErlangResetArmed = false;
         vars.NextActorScanTicks = 0L;
         vars.StartArmed = false;
     });
@@ -1158,7 +1162,11 @@ update
         current.World = worldName;
         current.WorldPending = worldPending;
         if (worldName.StartsWith("Startup", StringComparison.Ordinal))
+        {
             vars.StartArmed = true;
+            if ((bool)vars.PrologueErlangSeen)
+                vars.PrologueErlangResetArmed = true;
+        }
         if (worldPending) return;
 
         // UWorld+0x30 -> ULevel；ULevel+0x98/+0xA0 是 Actor TArray 的指针/数量。
@@ -1252,12 +1260,16 @@ update
                     + " world=" + worldName);
 
                 // 多周目沿用同一个 LiveSplit timer 时，再次见到序章二郎神表示
-                // 新一轮主线开始；完整重置本轮打点进度，不能只清 CompletedSplits。
+                // 新一轮主线开始；只有本轮见过序章二郎神、随后又回到 Startup
+                // 菜单时才允许重置。同一 MGD 场景内 Actor 消失后立即重建不能
+                // 清空 CompletedSplits，否则同一个杨戬 despawn 会再次打点。
                 if (uid == "UGuid.MGD.yangjian.start")
                 {
-                    if ((bool)vars.PrologueErlangSeen)
+                    if ((bool)vars.PrologueErlangSeen
+                        && (bool)vars.PrologueErlangResetArmed)
                     {
                         vars.ResetSplitProgress();
+                        vars.PrologueErlangResetArmed = false;
                         vars.Log(
                             "[BMW-splitter] prologue Erlang re-encountered: reset split progress");
                     }

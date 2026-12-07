@@ -180,6 +180,7 @@ init {
     });
     vars.CompletedSplits = new HashSet<string>();
     vars.PrologueErlangSeen = false;
+    vars.PrologueErlangResetArmed = false;
     vars.ActorSeen = new Dictionary<string, long[]>();
     vars.PendingSplits = new Queue<string>();
     vars.ObservedActors = new HashSet<string>();
@@ -392,6 +393,7 @@ init {
     vars.ResetSession = (Action)(() => {
         vars.ResetSplitProgress();
         vars.PrologueErlangSeen = false;
+        vars.PrologueErlangResetArmed = false;
         vars.NextActorScanTicks = 0L;
         vars.StartArmed = false;
     });
@@ -571,8 +573,11 @@ update {
         }
         current.World = worldName;
         current.WorldPending = worldPending;
-        if (worldName.StartsWith("Startup", StringComparison.Ordinal))
+        if (worldName.StartsWith("Startup", StringComparison.Ordinal)) {
             vars.StartArmed = true;
+            if ((bool)vars.PrologueErlangSeen)
+                vars.PrologueErlangResetArmed = true;
+        }
         if (worldPending) return;
         IntPtr levelPtr = vars.Resolver.Read<IntPtr>((IntPtr)((long)worldPtr + 0x30));
         if (levelPtr == IntPtr.Zero) return;
@@ -624,8 +629,9 @@ update {
                 vars.Log("[BMW-splitter] actor appeared: uid=" + uid + " class=" + vars.ReadClassName(actor) + " name=" + actorName + " actor=0x" + actor.ToString("X")
                     + " world=" + worldName);
                 if (uid == "UGuid.MGD.yangjian.start") {
-                    if ((bool)vars.PrologueErlangSeen) {
+                    if ((bool)vars.PrologueErlangSeen && (bool)vars.PrologueErlangResetArmed) {
                         vars.ResetSplitProgress();
+                        vars.PrologueErlangResetArmed = false;
                         vars.Log("[BMW-splitter] prologue Erlang re-encountered: reset split progress");
                     }
                     else {

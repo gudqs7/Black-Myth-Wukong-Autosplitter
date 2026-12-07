@@ -202,6 +202,7 @@ foreach ($chapter in 1..6) {
 $bossSettings = @($defaultDocument.SelectNodes('//Setting[not(Setting) and (starts-with(@Id,"Montage_") or starts-with(@Id,"Slow_") or starts-with(@Id,"Dual_") or starts-with(@Id,"Despawn_") or starts-with(@Id,"Action_") or starts-with(@Id,"Seq_") or starts-with(@Id,"UGuid.") or starts-with(@Id,"Boss_"))]'))
 $expectedDisabledBossIds = @(
     'Montage_TAMER_hys_huijingtitan_01',
+    'Montage_UGuid.HYS.ZhanChe.01c',
     'Montage_UGuid.PSD.WLG'
 )
 $disabledBossSettings = @($bossSettings | Where-Object { $_.State -ne 'true' })
@@ -669,11 +670,14 @@ if (-not $aslText.Contains('"[BMW-splitter] actor appeared: uid="') -or -not $as
     throw "Generated ASL must retain appearance/despawn logs for all tracked Boss actors: $aslPath"
 }
 if (-not $aslText.Contains('vars.PrologueErlangSeen = false;') -or
+    -not $aslText.Contains('vars.PrologueErlangResetArmed = false;') -or
+    -not $aslText.Contains('vars.PrologueErlangResetArmed = true;') -or
     -not $aslText.Contains('vars.ResetSplitProgress = (Action)') -or
     -not $aslText.Contains('vars.ResetSplitProgress();') -or
     -not $aslText.Contains('uid == "UGuid.MGD.yangjian.start"') -or
+    -not $aslText.Contains('&& (bool)vars.PrologueErlangResetArmed)') -or
     -not $aslText.Contains('"[BMW-splitter] prologue Erlang re-encountered: reset split progress"')) {
-    throw "Generated ASL must reset all split progress when prologue Erlang is encountered again: $aslPath"
+    throw "Generated ASL must arm prologue Erlang reset only after returning to Startup: $aslPath"
 }
 if (-not $aslText.Contains('vars.SeenTamerTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)') -or
     -not $aslText.Contains('if (vars.SeenTamerTokens.Add(token))') -or

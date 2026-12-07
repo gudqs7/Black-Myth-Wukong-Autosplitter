@@ -48,7 +48,7 @@
         <Setting Id="MainChapter5" Label="Chapter 5 - Flaming Mountains" State="true">
             <Setting Id="Dual_UGuid.HYS.JiRuHuo01+UGuid.HYS.KuaiRuFeng01" Label="Quick as Fire, Fast as Wind" State="true"/>
             <Setting Id="Montage_TAMER_hys_huijingtitan_01" Label="Jin Niu" State="false"/>
-            <Setting Id="Montage_UGuid.HYS.ZhanChe.01c" Label="Five Elemental Cart (Red Silver)" State="true"/>
+            <Setting Id="Montage_UGuid.HYS.ZhanChe.01c" Label="Five Elemental Cart (Red Silver)" State="false"/>
             <Setting Id="Dual_UGuid.HYS.WuLiYun+UGuid.HYS.YunLiWu" Label="Cloudy Mist, Misty Cloud" State="true"/>
             <Setting Id="Montage_UGuid.HYS.HongHaiEr" Label="Red Boy" State="true"/>
             <Setting Id="Montage_UGuid.HYS.YeChaWang" Label="Yaksha King" State="true"/>
